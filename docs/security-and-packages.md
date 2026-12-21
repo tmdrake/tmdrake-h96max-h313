@@ -1,6 +1,6 @@
 # Security and packages
 
-Read-only snapshot, 2026-12-20. **Nothing listed here has been changed, disabled, or uninstalled.** The debloat list at the end is a recommendation only.
+Read-only snapshot, 2026-12-20. The snapshot sections below describe the box before changes. **The debloat was applied later the same day; see "Debloat applied" at the end.**
 
 ## Root, SELinux, bootloader
 
@@ -164,3 +164,37 @@ Prefer `pm disable-user --user 0 <pkg>` or `pm uninstall -k --user 0 <pkg>` (per
 | Keep | `com.rockchips.mediacenter`, `com.rockchip.mediacenter` | Local media / DLNA playback, may be useful |
 
 Before removing anything, pull the APKs for backup: `adb pull /system/app/GoogleMail/GoogleMail.apk`, and so on. Keep ADB working (don't touch `adbd` settings) so there's always a way back in.
+
+## Debloat applied (2026-12-20)
+
+Each APK was pulled to `h96max-h313-backup/` on the PC first (sizes matched the originals on the box). Then each package was force-stopped and disabled for user 0:
+
+```bash
+adb shell am force-stop <pkg>
+adb shell pm disable-user --user 0 <pkg>     # worked as the shell user; root was not needed
+```
+
+| Package | Backup file | Result |
+|---|---|---|
+| `com.hcy.remoteAceess` | `com.hcy.remoteAceess.apk` | disabled-user |
+| `com.hcy.remoteAceessdesk` | `com.hcy.remoteAceessdesk.apk` | disabled-user |
+| `com.fuyao.elf.center` | `com.fuyao.elf.center.apk` | disabled-user |
+| `com.sysserver.systemUpdate` | `com.sysserver.systemUpdate.apk` | disabled-user |
+| `com.www.intallapp` | `com.www.intallapp.apk` | disabled-user |
+| `com.abupdate.fota_demo_iot` | `com.abupdate.fota_demo_iot.apk` | disabled-user |
+| `com.charon.rocketfly` | `com.charon.rocketfly.apk` | disabled-user |
+| `cm.aptoidetv.pt` | `cm.aptoidetv.pt.apk` | disabled-user |
+| `com.apkpure.aegon` | `com.apkpure.aegon.apk` | disabled-user |
+
+Verification:
+
+- `pm list packages -d` lists exactly these 9 packages.
+- `su 0 ss -tulnp`: **UDP 30213 is no longer listening**. Remaining listeners are ADB (5555, wireless-debugging TLS), Google Cast, the Android TV remote service, and mDNS/SSDP.
+- `ps`: `com.fuyao.elf.center` and `com.sysserver.systemUpdate` are no longer running.
+- Still enabled and untouched: `com.hcy.firstbt` (Bluetooth remote), `com.google.android.tvlauncher`, `com.rockchips.mediacenter`, `com.rockchip.mediacenter`, and `adbd` (still running, TCP 5555).
+
+To undo one: `adb shell pm enable <pkg>` (or reinstall the backup APK with `adb install -r`).
+
+Not changed: `com.rockchip.devicetest`, `com.android.smart.terminal`, Netflix, Prime Video, YouTube, AirScreen.
+
+Accessibility note: after this snapshot, Projectivy Launcher's accessibility service was enabled so the Home button opens Projectivy (see custom-player notes).

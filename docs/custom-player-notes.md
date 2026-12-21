@@ -1,6 +1,6 @@
 # Custom player notes
 
-Practical notes for turning the H96Max_H313 into a dedicated custom media player. Nothing here has been applied yet.
+Practical notes for turning the H96Max_H313 into a dedicated custom media player. See "Installed apps" at the end for what is on the box now.
 
 ## Connecting over ADB (Wi-Fi)
 
@@ -83,3 +83,37 @@ A bootanimation.zip is an uncompressed zip holding `desc.txt` plus numbered fold
 2. Keep network ADB on 5555 working.
 3. Change one thing at a time and reboot to test.
 4. Since the bootloader is unlocked, a bad system change can usually be recovered by reflashing with Rockchip tools, but keep the stock firmware image handy if one can be found.
+
+## Installed apps (2026-12-20)
+
+The box is 32-bit `armeabi-v7a` only, so every APK below includes `armeabi-v7a` (or has no native libraries).
+
+| App | Package | Version | ABI on box | Source |
+|---|---|---|---|---|
+| VLC for Android | `org.videolan.vlc` | 3.7.1 | armeabi-v7a | Official VideoLAN download |
+| Kodi | `org.xbmc.kodi` | 21.3 (Omega) | armeabi-v7a | Official Kodi mirror |
+| Nova Video Player | `org.courville.nova` | 6.6.16-20261218.2236 | armeabi-v7a | Official GitHub releases |
+| Pluto TV (Android TV) | `tv.pluto.android` | 3.7.0-leanback | armeabi-v7a | Aptoide mirror; signature is Pluto TV's (SHA-1 `6A:AF:91:B1:...`) and marked as matching Google Play |
+| LocalNow | `com.weathergroup.localnow` | 5.9.3 | armeabi-v7a | Aptoide mirror; signature matches the Google Play listing per Aptoide |
+| TV Bro | `com.phlox.tvwebbrowser` | 3.2.0 (geckoExcluded, uses system WebView) | none (universal) | Official GitHub releases |
+| Projectivy Launcher | `com.spocky.projengmenu` | 4.74 | armeabi-v7a | Official GitHub releases |
+| Chrome (preinstalled) | `com.android.chrome` | 137.0.7151.72 | armeabi-v7a | `/product/app/Chrome` |
+
+VLC, Kodi, Nova, Pluto TV, LocalNow, and TV Bro all show up on the TV home screen.
+
+Not installed: **Tubi** (APKMirror/APKPure blocked automated download, Uptodown's download needs a Cloudflare check, the box has Play Store but no Google account), **Plex** and **Zeam** (no clean direct APK found). Tubi can be installed from the Play Store on the box after signing in, if wanted.
+
+## Browsers and the FlurryDyne homepage
+
+- **Chrome**: no `LEANBACK_LAUNCHER` activity, so it has no icon on the TV home screen (it can be opened from the all-apps list or by ADB). First launch showed Chrome's first-run screen; `/data/local/tmp/chrome-command-line` now contains `_ --disable-fre --no-first-run --no-default-browser-check`. In the profile `Preferences` file, `homepage` = `https://flurrydynelabs.com/`, `homepage_is_newtabpage` = false, home button shown, and startup set to open `https://flurrydynelabs.com/`. Opening `https://flurrydynelabs.com/` in Chrome was verified (address bar showed flurrydynelabs.com). Note: tapping Chrome's home button still showed the new-tab page, so the homepage preference may not be honored by this Chrome build on TV; the startup URL setting is the more reliable route. Chrome's phone-style UI is awkward with a TV remote.
+- **TV Bro** (remote-friendly): homepage set to custom `https://flurrydynelabs.com/` by writing `home_page` and `home_page_mode` = 2 (custom) into `/data/data/com.phlox.tvwebbrowser/shared_prefs/main.xml.xml` as root while the app was stopped. Verified: the open tab was `https://flurrydynelabs.com/` ("Flurrydyne Lab's Manual Archive").
+
+## Launcher: Projectivy
+
+- Installed Projectivy Launcher 4.74 and ran `su 0 cmd package set-home-activity com.spocky.projengmenu/com.spocky.projengmenu.ui.home.MainActivity` (returned Success; `android.app.role.HOME` holder is now `com.spocky.projengmenu`).
+- The firmware's Home key still sends an explicit intent to `com.google.android.tvlauncher/.MainActivity`, so the role alone was not enough. Projectivy's accessibility service handles this: it was enabled with
+  `settings put secure enabled_accessibility_services com.spocky.projengmenu/com.spocky.projengmenu.services.ProjectivyAccessibilityService` and `settings put secure accessibility_enabled 1`.
+- Projectivy's first-run onboarding was completed (notification access was already granted; anonymous usage/crash reporting prompt answered "No").
+- Verified: `input keyevent KEYCODE_HOME`, including from inside TV Bro, lands on `com.spocky.projengmenu/.ui.home.MainActivity`.
+- `com.google.android.tvlauncher` is still installed and enabled as a fallback.
+- To go back: disable Projectivy's accessibility service (`settings put secure enabled_accessibility_services ""`) and run `cmd package set-home-activity com.google.android.tvlauncher/.MainActivity`.

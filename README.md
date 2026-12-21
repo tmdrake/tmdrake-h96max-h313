@@ -2,7 +2,7 @@
 
 Notes and documentation for a **LEFFOT H313 / H96Max\_H313** Android TV box (Rockchip RK3518) that is being turned into a custom media player.
 
-Snapshot taken over Wi-Fi ADB on 2026-12-20. Everything was read-only: nothing on the box was changed, disabled, or uninstalled.
+Initial snapshot taken over Wi-Fi ADB on 2026-12-20 (read-only). On the same day the box was debloated, media players, browsers, and Projectivy Launcher were installed; see the status log.
 
 > Privacy: serial numbers, MAC addresses, ADB GUIDs, Wi-Fi network names, and the box's LAN address are left out on purpose. `<LAN-IP>` stands for the box's address on the local network.
 
@@ -46,9 +46,13 @@ su 0 sh -c 'ls -la /'   # run a command as root (note: "su -c" fails on this bui
 ## Docs
 
 - [docs/hardware-and-os.md](docs/hardware-and-os.md): SoC, CPU, GPU, RAM, storage and partitions, display, audio, USB, Wi-Fi/Bluetooth, Android build properties.
-- [docs/security-and-packages.md](docs/security-and-packages.md): root, SELinux and bootloader state, listening ports, background processes, package inventory, and a recommended debloat list (recommendations only, not applied).
-- [docs/custom-player-notes.md](docs/custom-player-notes.md): ideas for turning it into a custom media player.
+- [docs/security-and-packages.md](docs/security-and-packages.md): root, SELinux and bootloader state, listening ports, background processes, package inventory, and the debloat that was applied (with backups and verification).
+- [docs/custom-player-notes.md](docs/custom-player-notes.md): ideas for turning it into a custom media player, plus the players, browsers, and launcher that are installed.
 
 ## Status / log
 
 - 2026-12-20: Connected over Wi-Fi ADB at `<LAN-IP>:5555`, confirmed root, took the initial read-only snapshot, created this repo.
+- 2026-12-20: Backed up 9 vendor/bloat APKs to `h96max-h313-backup/` on the PC, then disabled them with `pm disable-user` (reversible). UDP 30213 is gone and the vendor background processes stopped. Details in [docs/security-and-packages.md](docs/security-and-packages.md).
+- 2026-12-20: Installed VLC 3.7.1, Kodi 21.3 Omega, Nova Video Player 6.6.16, Pluto TV 3.7.0 (leanback), and LocalNow 5.9.3. Tubi, Plex, and Zeam were not sideloaded (no clean automatic download source without a Play Store sign-in).
+- 2026-12-20: Browsers: preinstalled Chrome 137 works but has no TV home-screen icon; its homepage/startup prefs are set to `https://flurrydynelabs.com/`. Installed TV Bro 3.2.0 (TV home-screen icon) with custom homepage `https://flurrydynelabs.com/`, verified loading.
+- 2026-12-20: Installed Projectivy Launcher 4.74 and made it the default home; the Home button lands on Projectivy. Stock `com.google.android.tvlauncher` is kept enabled as a fallback. Details in [docs/custom-player-notes.md](docs/custom-player-notes.md).
