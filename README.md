@@ -6,6 +6,8 @@ Initial snapshot taken over Wi-Fi ADB on 2026-12-20 (read-only). On the same day
 
 > Privacy: serial numbers, MAC addresses, ADB GUIDs, Wi-Fi network names, and the box's LAN address are left out on purpose. `<LAN-IP>` stands for the box's address on the local network.
 
+> **Warning (HDMI / `baseparameter`):** Do **not** force 1080p display settings or erase the `baseparameter` partition without first backing up `baseparameter` (1 MiB) from a working unit over ADB root. Also do **not** flash public "H96 Max H313" firmware images—those are for Allwinner H313 boards and are incompatible with this Rockchip RK3518 hardware. See [docs/recovery-fastboot-and-partitions.md](docs/recovery-fastboot-and-partitions.md).
+
 ## Quick specs
 
 | Item | Value |
@@ -14,8 +16,8 @@ Initial snapshot taken over Wi-Fi ADB on 2026-12-20 (read-only). On the same day
 | SoC | Rockchip **RK3518** (device tree `rockchip,rk3518-evb1-ddr4-v10`, `rockchip,rk3528a`; platform `rk3528`) |
 | CPU | 4x ARM Cortex-A53 (32-bit `armeabi-v7a`), 1.2-1.416 GHz, governor `interactive` |
 | GPU | ARM **Mali-450 MP**, OpenGL ES 2.0, 700-800 MHz |
-| RAM | 2 GB (about 1.9 GiB usable) + 1.5 GiB zram swap |
-| Storage | eMMC, about 14.6 GiB raw; `/data` 11 GB (about 10 GB free) |
+| RAM | 2 GB (about 1.9 GiB usable) + 1.5 GiB zram swap (8 MiB CMA pool at `0x7f800000`) |
+| Storage | eMMC, 14,910 MB (`0x1d1f000` 512-byte sectors); `/data` 11 GB (about 10 GB free) |
 | OS | Android 14 (SDK 34), Rockchip SDK `ANDROID14_MS_RKR2`, build `RZX.V01.20251224.0351`, **userdebug** |
 | Kernel | Linux 6.1.118 |
 | Display | HDMI (plus AV/composite). Android UI renders at 1280x720 @ 60 Hz; the HDMI sink lists modes up to 1920x1080 |
@@ -24,7 +26,7 @@ Initial snapshot taken over Wi-Fi ADB on 2026-12-20 (read-only). On the same day
 | USB | USB host controllers (USB 2.0 + USB 3.0 xHCI, EHCI/OHCI), USB gadget/OTG on the DWC3 controller |
 | Root | **Yes**: setuid `/system/xbin/su`, `su 0 id` gives uid 0 |
 | SELinux | **Permissive** |
-| Bootloader | **Unlocked** (`flash.locked=0`, verified boot `orange`) |
+| Bootloader | **Unlocked** (`flash.locked=0`, verified boot `orange`); U-Boot `2017.09` |
 | ADB | Network ADB on TCP **5555** is enabled by the firmware itself; wireless-debugging TLS port also active |
 
 ## ADB and root quickstart
@@ -48,6 +50,7 @@ su 0 sh -c 'ls -la /'   # run a command as root (note: "su -c" fails on this bui
 - [docs/hardware-and-os.md](docs/hardware-and-os.md): SoC, CPU, GPU, RAM, storage and partitions, display, audio, USB, Wi-Fi/Bluetooth, Android build properties.
 - [docs/security-and-packages.md](docs/security-and-packages.md): root, SELinux and bootloader state, listening ports, background processes, package inventory, and the debloat that was applied (with backups and verification).
 - [docs/custom-player-notes.md](docs/custom-player-notes.md): ideas for turning it into a custom media player, plus the players, browsers, and launcher that are installed.
+- [docs/recovery-fastboot-and-partitions.md](docs/recovery-fastboot-and-partitions.md): 1080p/`baseparameter` warning, Recovery and U-Boot Fastboot access, Rockchip Loader (`Rockusb`) mode and its 32 MiB `ExportImage` cap, full eMMC GPT partition table, UART serial console settings, and ADB backup/restore commands.
 
 ## Status / log
 
@@ -56,3 +59,4 @@ su 0 sh -c 'ls -la /'   # run a command as root (note: "su -c" fails on this bui
 - 2026-12-20: Installed VLC 3.7.1, Kodi 21.3 Omega, Nova Video Player 6.6.16, Pluto TV 3.7.0 (leanback), and LocalNow 5.9.3. Tubi, Plex, and Zeam were not sideloaded (no clean automatic download source without a Play Store sign-in).
 - 2026-12-20: Browsers: preinstalled Chrome 137 works but has no TV home-screen icon; its homepage/startup prefs are set to `https://flurrydynelabs.com/`. Installed TV Bro 3.2.0 (TV home-screen icon) with custom homepage `https://flurrydynelabs.com/`, verified loading.
 - 2026-12-20: Installed Projectivy Launcher 4.74 and made it the default home; the Home button lands on Projectivy. Stock `com.google.android.tvlauncher` is kept enabled as a fallback. Details in [docs/custom-player-notes.md](docs/custom-player-notes.md).
+- 2026-12-21: Documented Recovery/U-Boot Fastboot, Rockchip Loader mode (`VID_2207&PID_350C`), full 14-partition GPT layout, `RKDevTool` 32 MiB `ExportImage` cap, UART console (`ttyFIQ0`, 1.5 Mbps), and the 1080p/`baseparameter` boot-freeze warning in [docs/recovery-fastboot-and-partitions.md](docs/recovery-fastboot-and-partitions.md).
