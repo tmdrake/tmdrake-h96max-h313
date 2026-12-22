@@ -52,6 +52,17 @@ su 0 sh -c 'ls -la /'   # run a command as root (note: "su -c" fails on this bui
 - [docs/custom-player-notes.md](docs/custom-player-notes.md): ideas for turning it into a custom media player, plus the players, browsers, and launcher that are installed.
 - [docs/recovery-fastboot-and-partitions.md](docs/recovery-fastboot-and-partitions.md): 1080p/`baseparameter` warning, Recovery and U-Boot Fastboot access, Rockchip Loader (`Rockusb`) mode and its 32 MiB `ExportImage` cap, full eMMC GPT partition table, UART serial console settings, and the verified full-ROM ADB backup & Fastboot recovery procedure.
 
+## Roadmap: Custom OS / Repacked `super.img`
+
+Compiling AOSP from scratch for the RK3518 is not practical without Rockchip's private Android 14 SDK and closed-source hardware blobs (Seekwave SWT6621S Wi-Fi/BT, Mali-450 GPU, HDMI, and hardware video decode). The planned path for a clean, repeatable custom OS image is to **repack our verified stock `super.img` dump**:
+
+1. **Unpack dynamic partitions** (`system`, `product`, `system_ext`, `vendor`) from the golden stock `super.img` backup.
+2. **Permanently strip vendor bloat** (the 9 disabled packages and background services listed in [docs/security-and-packages.md](docs/security-and-packages.md)) instead of disabling them per-device after setup.
+3. **Bake in custom apps and defaults** — preinstall the chosen launcher, media/karaoke/display apps, default timezone (`America/New_York`), `build.prop` tweaks, and any startup scripts.
+4. **Repack with `lpmake`** into a single flashable `super.img` so any new RK3518 unit can be provisioned in one `fastboot flash super` pass while keeping all stock kernel and vendor hardware drivers intact.
+
+*Alternative worth keeping in mind:* because the bootloader is unlocked (`userdebug`, SELinux permissive) and uses Project Treble, a 32-bit Android 14 (`armeabi-v7a`) GSI can also replace just the `system` slot inside `super` while keeping stock `boot` and `vendor`, though it may need minor tweaks for HDMI audio or remote keymaps.
+
 ## Status / log
 
 - 2026-12-20: Connected over Wi-Fi ADB at `<LAN-IP>:5555`, confirmed root, took the initial read-only snapshot, created this repo.
